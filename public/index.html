@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>TechOffHack Swap Market</title>
+	<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+	<header>
+		<h1>TechOffHack Swap Market</h1>
+		<nav>
+			<div id="auth-bar">
+				<button id="loginBtn">Login</button>
+				<button id="registerBtn">Register</button>
+			</div>
+			<div id="user-bar" class="hidden">
+				<span id="userName"></span>
+				<button id="logoutBtn">Logout</button>
+			</div>
+		</nav>
+	</header>
+	<main>
+		<section id="authSection" class="modal hidden"></section>
+
+		<section id="offerFormSection" class="card hidden">
+			<h2>Create an Offer</h2>
+			<form id="offerForm">
+				<input type="text" name="title" placeholder="Dish title (e.g., Jollof Rice)" required>
+				<textarea name="description" placeholder="Describe your meal"></textarea>
+				<input type="number" name="portions_available" placeholder="Portions available" min="1" required>
+				<input type="text" name="location" placeholder="Pickup location (e.g., Yaba office)" required>
+				<input type="date" name="ready_date" required>
+				<button type="submit">Post Offer</button>
+			</form>
+		</section>
+
+		<section class="card">
+			<h2>Swap Market</h2>
+			<div id="offers" class="grid"></div>
+		</section>
+
+		<section id="mySwapsSection" class="card hidden">
+			<h2>My Swaps</h2>
+			<div id="mySwaps"></div>
+		</section>
+	</main>
+
+	<div id="channelModal" class="modal hidden">
+		<div class="modal-content">
+			<h3>Swap Channel</h3>
+			<div id="messages" class="messages"></div>
+			<form id="messageForm">
+				<input type="text" id="messageInput" placeholder="Type a message..." required>
+				<button type="submit">Send</button>
+			</form>
+			<button id="closeChannel">Close</button>
+		</div>
+	</div>
+
+	<script src="/js/app.js"></script>
+</body>
+</html>
