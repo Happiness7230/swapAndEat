@@ -32,6 +32,9 @@
 				<input type="number" name="portions_available" placeholder="Portions available" min="1" required>
 				<input type="text" name="location" placeholder="Pickup location (e.g., Yaba office)" required>
 				<input type="date" name="ready_date" required>
+				<label for="offerImage" style="color: var(--muted); font-size: 0.98em;">Attach a food image (optional):</label>
+				<input type="file" id="offerImage" name="image" accept="image/*">
+				<div id="offerImagePreview" style="margin: 8px 0 0 0;"></div>
 				<button type="submit">Post Offer</button>
 			</form>
 		</section>

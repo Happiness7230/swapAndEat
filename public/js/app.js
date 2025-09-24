@@ -140,7 +140,12 @@ async function loadOffers() {
 		offers.forEach((o) => {
 			const div = document.createElement('div');
 			div.className = 'offer';
+			let imgHtml = '';
+			if (o.image_url) {
+				imgHtml = `<img src="${o.image_url.startsWith('http') ? o.image_url : '/' + o.image_url.replace(/^\/+/, '')}" alt="${o.title}" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px 8px 0 0;margin-bottom:8px;">`;
+			}
 			div.innerHTML = `
+				${imgHtml}
 				<h3>${o.title}</h3>
 				<small>By ${o.user_name} • ${o.community} • Portions: ${o.portions_available}</small>
 				<p>${o.description || ''}</p>
@@ -269,12 +274,41 @@ function bindUI() {
 		if (logoutBtn) logoutBtn.style.display = 'none';
 		updateAuthUI();
 	};
+	// Image preview for offer form
+	const offerImageInput = document.getElementById('offerImage');
+	const offerImagePreview = document.getElementById('offerImagePreview');
+	if (offerImageInput && offerImagePreview) {
+		offerImageInput.onchange = (e) => {
+			const file = e.target.files[0];
+			if (file) {
+				const reader = new FileReader();
+				reader.onload = (ev) => {
+					offerImagePreview.innerHTML = `<img src="${ev.target.result}" alt="Preview" style="max-width:100%;max-height:160px;border-radius:8px;box-shadow:0 2px 8px #0002;">`;
+				};
+				reader.readAsDataURL(file);
+			} else {
+				offerImagePreview.innerHTML = '';
+			}
+		};
+	}
+
 	document.getElementById('offerForm').onsubmit = async (e) => {
 		e.preventDefault();
-		const data = Object.fromEntries(new FormData(e.target).entries());
+		const form = e.target;
+		const formData = new FormData(form);
 		try {
-			await api('/offers', { method: 'POST', body: JSON.stringify(data) });
-			(e.target).reset();
+			const res = await fetch('/api/offers', {
+				method: 'POST',
+				headers: state.token ? { 'Authorization': 'Bearer ' + state.token } : {},
+				body: formData
+			});
+			if (!res.ok) {
+				let msg = 'Request failed';
+				try { const data = await res.json(); msg = data.message || msg; } catch {}
+				throw new Error(msg);
+			}
+			form.reset();
+			if (offerImagePreview) offerImagePreview.innerHTML = '';
 			loadOffers();
 		} catch (err) { alert(err.message); }
 	};

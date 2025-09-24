@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS offers (
 	portions_available INT NOT NULL,
 	location VARCHAR(100) NOT NULL,
 	ready_date DATE NOT NULL,
-	image_url VARCHAR(255) NULL,
+	-- image_url VARCHAR(255) NULL, -- Removed redundant column definition
 	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -61,6 +61,6 @@ CREATE TABLE IF NOT EXISTS messages (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Helpful indexes
-CREATE INDEX idx_offers_user ON offers(user_id);
+CREATE INDEX IF NOT EXISTS idx_offers_user ON offers(user_id);
 CREATE INDEX idx_swaps_offer ON swaps(offer_id);
 CREATE INDEX idx_reviews_user ON reviews(reviewed_user_id);

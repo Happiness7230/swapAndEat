@@ -31,14 +31,24 @@ exports.getOfferById = async (req, res) => {
 
 exports.createOffer = async (req, res) => {
 	try {
-		const { title, description, portions_available, location, ready_date } = req.body;
+		// Support both JSON and multipart/form-data
+		const body = req.body || {};
+		const title = body.title;
+		const description = body.description;
+		const portions_available = body.portions_available;
+		const location = body.location;
+		const ready_date = body.ready_date;
+		let image_url = null;
+		if (req.file) {
+			image_url = '/uploads/' + req.file.filename;
+		}
 		if (!title || !portions_available || !location || !ready_date) {
 			return res.status(400).json({ message: 'Missing required fields' });
 		}
 		const [result] = await pool.query(
-			`INSERT INTO offers (user_id, title, description, portions_available, location, ready_date)
-			 VALUES (?, ?, ?, ?, ?, ?)`,
-			[req.user.id, title, description || null, Number(portions_available), location, ready_date]
+			`INSERT INTO offers (user_id, title, description, portions_available, location, ready_date, image_url)
+			 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			[req.user.id, title, description || null, Number(portions_available), location, ready_date, image_url]
 		);
 		const [rows] = await pool.query('SELECT * FROM offers WHERE id = ?', [result.insertId]);
 		res.status(201).json(rows[0]);

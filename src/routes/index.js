@@ -14,7 +14,21 @@ router.post('/auth/login', authController.login);
 
 // Offers
 router.get('/offers', offerController.listOffers);
-router.post('/offers', auth, offerController.createOffer);
+const multer = require('multer');
+const path = require('path');
+const uploadDir = path.join(__dirname, '..', '..', 'public', 'uploads');
+const storage = multer.diskStorage({
+	destination: function (req, file, cb) {
+		cb(null, uploadDir);
+	},
+	filename: function (req, file, cb) {
+		const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+		const ext = path.extname(file.originalname);
+		cb(null, file.fieldname + '-' + uniqueSuffix + ext);
+	}
+});
+const upload = multer({ storage });
+router.post('/offers', auth, upload.single('image'), offerController.createOffer);
 router.get('/offers/:id', offerController.getOfferById);
 router.put('/offers/:id', auth, offerController.updateOffer);
 router.delete('/offers/:id', auth, offerController.deleteOffer);
