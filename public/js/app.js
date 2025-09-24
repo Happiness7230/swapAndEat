@@ -20,26 +20,75 @@ function loadAuth() {
 		state.user = JSON.parse(user);
 	}
 	updateAuthUI();
+	loadReviews(); // Load reviews after authentication
 }
 
 function updateAuthUI() {
-	const authBar = document.getElementById('auth-bar');
-	const userBar = document.getElementById('user-bar');
-	const offerFormSection = document.getElementById('offerFormSection');
-	const mySwapsSection = document.getElementById('mySwapsSection');
-	if (state.token) {
-		authBar.classList.add('hidden');
-		userBar.classList.remove('hidden');
-		document.getElementById('userName').textContent = state.user.name;
-		offerFormSection.classList.remove('hidden');
-		mySwapsSection.classList.remove('hidden');
-		loadMySwaps();
-	} else {
-		userBar.classList.add('hidden');
-		authBar.classList.remove('hidden');
-		offerFormSection.classList.add('hidden');
-		mySwapsSection.classList.add('hidden');
+		const authBar = document.getElementById('auth-bar');
+		const userBar = document.getElementById('user-bar');
+		const offerFormSection = document.getElementById('offerFormSection');
+		const mySwapsSection = document.getElementById('mySwapsSection');
+		const loginBtn = document.getElementById('loginBtn');
+		const registerBtn = document.getElementById('registerBtn');
+		const logoutBtn = document.getElementById('logoutBtn');
+		const reviewsSectionCard = document.getElementById('reviewsSection');
+		if (state.token) {
+			if (reviewsSectionCard) reviewsSectionCard.classList.remove('hidden');
+			authBar.classList.add('hidden');
+			userBar.classList.remove('hidden');
+			document.getElementById('userName').textContent = state.user.name;
+			offerFormSection.classList.remove('hidden');
+			mySwapsSection.classList.remove('hidden');
+			if (loginBtn) loginBtn.style.display = 'none';
+			if (registerBtn) registerBtn.style.display = 'none';
+			if (logoutBtn) logoutBtn.style.display = '';
+			loadMySwaps();
+			loadReviews();
+			loadOffers();
+		} else {
+			if (reviewsSectionCard) reviewsSectionCard.classList.add('hidden');
+			userBar.classList.add('hidden');
+			authBar.classList.remove('hidden');
+			offerFormSection.classList.add('hidden');
+			mySwapsSection.classList.add('hidden');
+			if (loginBtn) loginBtn.style.display = '';
+			if (registerBtn) registerBtn.style.display = '';
+			if (logoutBtn) logoutBtn.style.display = 'none';
+			loadOffers();
+		}
+// Load and display reviews for the current user
+async function loadReviews() {
+	const reviewsSection = document.getElementById('reviews');
+	reviewsSection.innerHTML = '<div style="color: var(--muted);">Loading...</div>';
+	if (!state.user) {
+		reviewsSection.innerHTML = '<div style="color: var(--muted);">Login to see your reviews.</div>';
+		return;
 	}
+	try {
+		const reviews = await api(`/reviews/user/${state.user.id}`);
+		if (!reviews.length) {
+			reviewsSection.innerHTML = '<div style="color: var(--muted);">No reviews yet.</div>';
+			return;
+		}
+		reviewsSection.innerHTML = '';
+		reviews.forEach(r => {
+			const div = document.createElement('div');
+			div.className = 'offer';
+			div.style.marginBottom = '10px';
+			div.innerHTML = `
+				<div style="display:flex;align-items:center;gap:8px;">
+					<span style="color:var(--accent);font-size:1.2em;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+					<span style="color:var(--muted);font-size:0.95em;">by ${r.reviewer_name}</span>
+					<span style="color:var(--muted);font-size:0.9em;">${new Date(r.created_at).toLocaleDateString()}</span>
+				</div>
+				<div style="margin-top:4px;">${r.comment ? r.comment : '<span style=\'color:var(--muted);\'>(No comment)</span>'}</div>
+			`;
+			reviewsSection.appendChild(div);
+		});
+	} catch (err) {
+		reviewsSection.innerHTML = '<div style="color: var(--muted);">Failed to load reviews.</div>';
+	}
+}
 }
 
 async function api(path, options = {}) {
@@ -207,7 +256,19 @@ async function loadMessages() {
 function bindUI() {
 	document.getElementById('loginBtn').onclick = () => openAuthModal('login');
 	document.getElementById('registerBtn').onclick = () => openAuthModal('register');
-	document.getElementById('logoutBtn').onclick = () => { localStorage.clear(); state.token = null; state.user = null; updateAuthUI(); };
+	document.getElementById('logoutBtn').onclick = () => {
+		localStorage.clear();
+		state.token = null;
+		state.user = null;
+		// Hide user bar, clear userName, and hide logout button immediately
+		const userBar = document.getElementById('user-bar');
+		const userName = document.getElementById('userName');
+		const logoutBtn = document.getElementById('logoutBtn');
+		if (userBar) userBar.classList.add('hidden');
+		if (userName) userName.textContent = '';
+		if (logoutBtn) logoutBtn.style.display = 'none';
+		updateAuthUI();
+	};
 	document.getElementById('offerForm').onsubmit = async (e) => {
 		e.preventDefault();
 		const data = Object.fromEntries(new FormData(e.target).entries());
